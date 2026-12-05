@@ -1,0 +1,11 @@
+# Copiar a terraform.tfvars y ajustar valores antes de ejecutar `terraform apply`
+# NUNCA versionar terraform.tfvars con secretos reales.
+
+aws_region     = "us-east-1"
+project_name   = "noc-telemetry-dashboard"
+instance_type  = "t3.micro"
+ssh_cidr       = "0.0.0.0/0" # Recomendado: "<TU_IP_PUBLICA>/32"
+dashboard_cidr = "0.0.0.0/0"
+# key_name     = "mi-llave-aws"
+repo_url       = "https://github.com/mgc-cloud17/NOC-Telemetry-Dashboard.git"
+# grafana_admin_password = "cambia-esta-clave"

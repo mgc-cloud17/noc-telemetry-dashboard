@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: "noc-telemetry"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets:
+          - "noc-dashboard:8000"
+        labels:
+          service: "noc-telemetry-dashboard"

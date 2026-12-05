@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec > >(tee -a /var/log/noc-bootstrap.log) 2>&1
+
+echo "[NOC Bootstrap] Actualizando índices APT e instalando Docker + Docker Compose..."
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y ca-certificates curl git docker.io docker-compose-v2
+
+systemctl enable --now docker
+
+APP_DIR="/opt/noc-telemetry-dashboard"
+if [ ! -d "$APP_DIR" ]; then
+  echo "[NOC Bootstrap] Clonando repositorio ${repo_url}..."
+  git clone "${repo_url}" "$APP_DIR"
+fi
+
+cd "$APP_DIR"
+
+echo "[NOC Bootstrap] Generando archivo .env en modo simulador..."
+cat <<'EOF' > .env
+SIMULATION_MODE=true
+HOST=0.0.0.0
+PORT=8000
+POLL_INTERVAL_SECONDS=4
+POLL_TIMEOUT_SECONDS=1.5
+SNMP_TIMEOUT_SECONDS=3.0
+SNMP_RETRIES=1
+SNMP_COMMUNITY=change-me
+SNMP_PORT=161
+LATENCY_DEGRADED_MS=150
+CPU_DEGRADED_PERCENT=85
+LINK_MAX_KBPS=1000000
+ICMP_PRIVILEGED=false
+EOF
+
+echo "[NOC Bootstrap] Levantando pila FastAPI + Prometheus + Grafana..."
+export GF_ADMIN_PASSWORD="${grafana_admin_password}"
+docker compose up -d --build
+
+echo "[NOC Bootstrap] Despliegue completado."

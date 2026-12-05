@@ -1,0 +1,21 @@
+# Entornos y secretos locales
+venv/
+.venv/
+.env
+*.key
+
+# Cachés de Python y pruebas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Control de versiones, docs e infraestructura no requerida en la imagen runtime
+.git/
+.github/
+.specify/
+.agents/
+specs/
+terraform/
+monitoring/
+*.md
