@@ -1,0 +1,66 @@
+name: CI — NOC Telemetry & SRE Stack
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-python:
+    name: Pruebas Unitarias e Integración (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ejecutar suite pytest
+        run: pytest -v
+
+  validate-docker:
+    name: Validación Docker & Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxis de docker-compose.yml
+        run: docker compose config -q
+
+      - name: Construir imagen Docker (no-root appuser)
+        run: docker build -t noc-telemetry-dashboard:ci .
+
+  validate-terraform:
+    name: Validación Terraform (AWS Free Tier)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.9.0"
+
+      - name: Verificar formato HCL
+        run: terraform fmt -check
+
+      - name: Inicializar sin backend remoto
+        run: terraform init -backend=false
+
+      - name: Validar configuración Terraform
+        run: terraform validate
